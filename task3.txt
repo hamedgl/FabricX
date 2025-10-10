@@ -1,0 +1,64 @@
+1: Validate Helm Chart Templates Before Deployment
+
+Before installing a Helm chart, it’s essential to ensure your templates are syntactically correct and render as expected.
+
+a) Helm Lint
+helm lint ./fabricx
+
+
+Checks for YAML syntax errors, missing fields, and chart structure issues.
+
+Reports warnings and errors.
+
+b) Render Templates Locally (helm template)
+helm template fabricx ./fabricx --values ./fabricx/values.yaml --debug
+
+
+Renders the templates locally without applying to the cluster.
+
+Allows you to verify:
+
+    Resource names
+
+    Ports
+
+    Probes
+
+    Resource requests/limits
+
+    Service selectors
+
+2: Install the Helm Chart into a Kubernetes Cluster
+
+
+# Install the chart
+helm install fabricx ./task2 --namespace fabricx --create-namespace
+
+# Verify pods are running
+kubectl get pods -n fabricx
+kubectl get svc -n fabricx
+
+
+--namespace fabricx ensures all resources are installed in a dedicated namespace.
+
+--create-namespace creates it if it doesn’t exist.
+
+Run Helm Test Suite
+
+After installation, you can run your test hooks:
+
+**helm test fabricx --namespace fabricx
+Executes all Pods annotated with helm.sh/hook: test.
+Test Pods check connectivity, health endpoints, or other verification logic.
+
+3: Upgrade the Chart to Deploy a New Version of interaction-service Without Downtime
+a) Update the Chart
+
+Update tag in values.yaml and run helm upgrade --reuse-values:
+example:
+
+    services:
+    - name: interaction-service
+        image: fabricx/interaction-service:2.0
+
+**    No downtime occurs because Kubernetes performs a rolling update, gradually replacing old pods with new ones only after the new pods pass readiness checks.

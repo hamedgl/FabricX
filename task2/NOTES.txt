@@ -1,0 +1,4 @@
+1. Get Auth Service URL:
+   kubectl get svc {{ include "fabricx.fullname" . }}-auth-service
+2. Run Helm test:
+   helm test {{ .Release.Name }}

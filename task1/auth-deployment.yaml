@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  labels:
+    app: fabricx
+    service: auth
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: fabricx
+      service: auth
+  template:
+    metadata:
+      labels:
+        app: fabricx
+        service: auth
+    spec:
+      containers:
+        - name: auth-service
+          image: fabricx/auth:1.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: APP
+              value: "AUTH"  
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"            

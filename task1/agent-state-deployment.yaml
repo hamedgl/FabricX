@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-state
+  labels:
+    app: fabricx
+    service: agent-state
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fabricx
+      service: agent-state
+  template:
+    metadata:
+      labels:
+        app: fabricx
+        service: agent-state
+    spec:
+      containers:
+        - name: agent-state
+          image: fabricx/agent-state:1.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: APP
+              value: "AGENT"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
