@@ -1,47 +1,55 @@
-services:
-  - name: auth-service
-    image: fabricx/auth:1.0
-    replicas: 3
+authService:
+  replicaCount: 3
+  image:
+    repository: fabricx/auth
+    tag: "1.0"
+  service:
     port: 8080
-    env: 
-      - name: APP
-        value: "AUTH"
-    resources:
-      requests:
-        cpu: "100m"
-        memory: "128Mi"
-      limits:
-        cpu: "500m"
-        memory: "256Mi"    
+  env:
+    - name: APP
+      value: "AUTH"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
 
-  - name: agent-state
-    image: fabricx/agent-state:1.0
-    replicas: 1
+agentState:
+  replicaCount: 2
+  image:
+    repository: fabricx/agent-state
+    tag: "1.0"
+  service:
     port: 8080
-    env: 
-      - name: APP 
-        value: "AGENT"
-      - name: test1
-        value: testtt
-    resources:
-      requests:
-        cpu: "100m"
-        memory: "128Mi"
-      limits:
-        cpu: "500m"
-        memory: "256Mi"    
+  env:
+    - name: APP
+      value: "AGENT"
+    - name: test1
+      value: "testtt"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
 
-  - name: interaction-service
-    image: fabricx/interaction-service:1.0
-    replicas: 1
+interactionService:
+  replicaCount: 1
+  image:
+    repository: fabricx/interaction-service
+    tag: "1.0"
+  service:
     port: 8080
-    env: 
-      - name: APP 
-        value: "INTERACTION"
-    resources:
-      requests:
-        cpu: "100m"
-        memory: "128Mi"
-      limits:
-        cpu: "500m"
-        memory: "256Mi"        
+  env:
+    - name: APP
+      value: "INTERACTION"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"

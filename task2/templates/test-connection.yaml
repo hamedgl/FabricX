@@ -13,9 +13,5 @@ spec:
         - sh
         - -c
         - >
-          {{- range .Values.services }}
-          {{- if eq .name "agent-state" }}
-          curl -sS --fail http://agent-state:{{ .port }}/healthz
-          {{- end }}
-          {{- end }}
+          curl -sS --fail http://agent-state:{{ .Values.agentState.service.port }}/healthz
   restartPolicy: Never

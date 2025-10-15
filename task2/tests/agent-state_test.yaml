@@ -1,0 +1,33 @@
+suite: Agent State Deployment Tests
+templates:
+  - templates/agent-state-deployment.yaml
+tests:
+  - it: should have correct name and labels
+    asserts:
+      - equal:
+          path: metadata.name
+          value: agent-state
+      - equal:
+          path: metadata.labels.service
+          value: agent-state        
+      - equal:
+          path: metadata.labels.app
+          value: fabricx
+
+  - it: should use the correct container image
+    asserts:
+      - matchRegex:
+          path: spec.template.spec.containers[0].image
+          pattern: "agent-state:.*"
+
+  - it: should have 1 replica
+    asserts:
+      - equal:
+          path: spec.replicas
+          value: 1
+
+  - it: should expose correct container port
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].ports[0].containerPort
+          value: 8080

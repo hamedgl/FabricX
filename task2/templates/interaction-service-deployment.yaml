@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: interaction-service
+  labels:
+    app: fabricx
+    service: interaction-service
+spec:
+  replicas: {{ .Values.interactionService.replicaCount }}
+  selector:
+    matchLabels:
+      app: fabricx
+      service: interaction-service
+  template:
+    metadata:
+      labels:
+        app: fabricx
+        service: interaction-service
+    spec:
+      containers:
+        - name: interaction-service
+          image: "{{ .Values.interactionService.image.repository }}:{{ .Values.interactionService.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.interactionService.service.port }}
+          env:
+          {{- range .Values.interactionService.env }}
+            - name: {{ .name }}
+              value: "{{ .value }}"
+          {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: {{ .Values.interactionService.service.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ .Values.interactionService.service.port }}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: {{ .Values.interactionService.resources.requests.cpu }}
+              memory: {{ .Values.interactionService.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.interactionService.resources.limits.cpu }}
+              memory: {{ .Values.interactionService.resources.limits.memory }}

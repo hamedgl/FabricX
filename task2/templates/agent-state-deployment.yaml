@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-state
+  labels:
+    app: fabricx
+    service: agent-state
+spec:
+  replicas: {{ .Values.agentState.replicaCount }}
+  selector:
+    matchLabels:
+      app: fabricx
+      service: agent-state
+  template:
+    metadata:
+      labels:
+        app: fabricx
+        service: agent-state
+    spec:
+      containers:
+        - name: agent-state
+          image: "{{ .Values.agentState.image.repository }}:{{ .Values.agentState.image.tag }}"
+          ports:
+            - containerPort: {{ .Values.agentState.service.port }}
+          env:
+          {{- range .Values.agentState.env }}
+            - name: {{ .name }}
+              value: "{{ .value }}"
+          {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: {{ .Values.agentState.service.port }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: {{ .Values.agentState.service.port }}
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: {{ .Values.agentState.resources.requests.cpu }}
+              memory: {{ .Values.agentState.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.agentState.resources.limits.cpu }}
+              memory: {{ .Values.agentState.resources.limits.memory }}

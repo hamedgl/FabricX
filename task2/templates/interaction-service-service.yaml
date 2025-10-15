@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: interaction-service
+  labels:
+    app: fabricx
+    service: interaction-service
+spec:
+  selector:
+    app: fabricx
+    service: interaction-service
+  ports:
+    - port: {{ .Values.interactionService.service.port }}
+      targetPort: {{ .Values.interactionService.service.port }}
